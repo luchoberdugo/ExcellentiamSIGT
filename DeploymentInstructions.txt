@@ -1,0 +1,53 @@
+============================================================
+INSTRUCCIONES DE DESPLIEGUE - Excellentiam SIG-T
+============================================================
+
+FECHA DE CREACIÓN: [Fecha Actual]
+AUTOR: [Tu Nombre]
+
+------------------------------------------------------------
+PASO 1: CONFIGURACIÓN DE LA BASE DE DATOS (SQL Server)
+------------------------------------------------------------
+1.1. Ejecutar el script SQL proporcionado:
+     - Ejecute TODOS los comandos del archivo 'ScriptsSQL.sql' en SQL Server Management Studio (SSMS).
+     - Esto creará la DB ExcellentiamSIGT, Tablas, SPs, Vistas y el Trigger.
+
+------------------------------------------------------------
+PASO 2: PUBLICACIÓN DEL API (.NET CORE)
+------------------------------------------------------------
+2.1. Publicación del Proyecto:
+     - En Visual Studio, haga clic derecho en 'ExcellentiamSIGT.API' -> 'Publicar'.
+     - Seleccione la opción 'Carpeta' para generar los archivos de despliegue.
+     - Ubique la carpeta publicada (ej. bin/Release/net8.0/publish).
+
+2.2. Configuración del Servidor Web (IIS):
+     a) Crear un nuevo 'Application Pool' (Grupo de aplicaciones) en IIS.
+     b) **Identity:** Configure la identidad del Application Pool para que sea un usuario con derechos limitados (Ej: NetworkService o un usuario de servicio dedicado) y no 'ApplicationPoolIdentity'. Esto es clave por seguridad.
+     c) Crear un nuevo 'Sitio Web' en IIS.
+     d) Apunte la 'Ruta de acceso física' a la carpeta 'publish' generada en el punto 2.1.
+     e) **Binding:** Asigne un 'Binding' con un puerto específico (Ej: 8080) y el 'Host Name' (Ej: sigt-api.excel.com).
+
+2.3. Configuración de la Cadena de Conexión de Producción:
+     - Acceda al archivo 'appsettings.Production.json' dentro de la carpeta publicada.
+     - **Actualice el 'ConnectionStrings:DefaultConnection'** con el formato de producción:
+       "Server=DIRECCION_IP_DB;Database=ExcellentiamSIGT;User Id=AppUser;Password=StrongP@ssw0rd;"
+     - **NOTA:** Asegúrese de que el App Pool Identity tenga permisos de acceso al usuario 'AppUser' en SQL Server.
+
+2.4. Habilitación de SSL (Recomendado):
+     - Obtenga e instale un certificado SSL/TLS en IIS.
+     - Añada un nuevo Binding para HTTPS (puerto 443) al sitio web y seleccione el certificado.
+
+------------------------------------------------------------
+PASO 3: PUBLICACIÓN DEL WORKER SERVICE (TAREA ASÍNCRONA)
+------------------------------------------------------------
+3.1. Publicación: Publique el proyecto 'ExcellentiamSIGT.Worker' a una carpeta.
+3.2. Despliegue: Este servicio se recomienda desplegarlo como un servicio de Windows (usando comandos como sc create) o como un contenedor Docker, para que se ejecute continuamente en segundo plano.
+
+------------------------------------------------------------
+PASO 4: PUBLICACIÓN DEL FRONTEND (BLAZOR WASM)
+------------------------------------------------------------
+4.1. Publicación: Publique el proyecto 'ExcellentiamSIGT.Client' a una carpeta.
+4.2. Despliegue: El contenido estático del Blazor WASM se puede servir como un sitio web estático en IIS, apuntando a la carpeta publicada.
+     - **NOTA:** Asegúrese de configurar el `web.config` para manejar el *routing* de Blazor (SPA).
+
+============================================================

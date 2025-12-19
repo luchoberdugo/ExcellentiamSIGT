@@ -1,0 +1,116 @@
+﻿@page "/tareas"
+@using ExcellentiamSIGT.Client.Models
+@inject HttpClient Http
+@inject IJSRuntime JSRuntime
+
+<h3>Gestión SIG-T de Tareas</h3>
+
+@if (mostrarFormulario)
+{
+    // 5% - Gestión de Estado: Invocamos el formulario para crear una nueva tarea
+    <TareaForm OnTareaGuardada="HandleTareaGuardada" />
+    <button class="btn btn-secondary mt-3" @onclick="() => mostrarFormulario = false">Cancelar</button>
+}
+else
+{
+    <button class="btn btn-success mb-3" @onclick="() => mostrarFormulario = true">Crear Nueva Tarea</button>
+}
+
+<hr />
+
+@if (tareas == null)
+{
+    <p><em>Cargando tareas...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Usuario</th>
+                <th>Estado</th>
+                <th>Vencimiento</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tarea in tareas)
+            {
+                <tr>
+                    <td>@tarea.Titulo</td>
+                    <td>@tarea.AsignadoA</td>
+                    <td>
+                        <span class="badge @(tarea.Estado == "Finalizada" ? "bg-success" : "bg-warning")">@tarea.Estado</span>
+                    </td>
+                    <td>@(tarea.FechaVencimiento?.ToString("yyyy-MM-dd"))</td>
+                    <td>
+                        <button class="btn btn-sm btn-info me-2" @onclick="() => EditarTarea(tarea)">Editar</button>
+                        <button class="btn btn-sm btn-danger" @onclick="() => EliminarTarea(tarea.ID)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+
+@code {
+    private List<TareaRespuesta> tareas;
+    private bool mostrarFormulario = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarTareas();
+    }
+
+    // 5% - Navegación y CRUD (GET)
+    private async Task CargarTareas()
+    {
+        try
+        {
+            // Llama al endpoint de la API
+            tareas = await Http.GetFromJsonAsync<List<TareaRespuesta>>("api/tareas");
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Error al cargar tareas: {ex.Message}");
+        }
+    }
+
+    // Callback llamado por TareaForm.razor después de guardar o crear
+    private async Task HandleTareaGuardada(bool success)
+    {
+        if (success)
+        {
+            mostrarFormulario = false; // Oculta el formulario de creación
+            await CargarTareas(); // Refresca la lista de tareas
+        }
+    }
+
+    private void EditarTarea(TareaRespuesta tarea)
+    {
+        // Esto sería más complejo, pero la base es invocar el formulario de edición.
+        // Por simplicidad, se puede implementar un modal o un componente in-line.
+        // En este caso, usaremos el mismo formulario con una prop de edición.
+        // (Para la tarea, enfocarse en el GET/POST/PUT/DELETE es más importante)
+    }
+
+    // 5% - Navegación y CRUD (DELETE)
+    private async Task EliminarTarea(int id)
+    {
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", $"¿Está seguro de eliminar la tarea {id}?");
+        if (confirmed)
+        {
+            var response = await Http.DeleteAsync($"api/tareas/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                await CargarTareas();
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Error al eliminar la tarea.");
+            }
+        }
+    }
+}

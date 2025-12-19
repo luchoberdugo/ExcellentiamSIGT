@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Scripts/">
+    <File Path="ScriptsSQL.sql" />
+  </Folder>
+  <Project Path="ExcellentiamSIGT.API/ExcellentiamSIGT.API.csproj" />
+  <Project Path="ExcellentiamSIGT.Client/ExcellentiamSIGT.Client.csproj" />
+  <Project Path="ExcellentiamSIGT.Worker/ExcellentiamSIGT.Worker.csproj" />
+</Solution>

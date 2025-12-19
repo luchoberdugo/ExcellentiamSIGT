@@ -1,0 +1,37 @@
+﻿@inject HttpClient Http
+@inject IJSRuntime JSRuntime
+
+<div class="mt-4 p-3 bg-light border rounded">
+    <h4>Procesamiento Asíncrono (Worker)</h4>
+    <p>Presiona para solicitar la generación de un reporte. La respuesta será inmediata (202 Accepted).</p>
+
+    <button class="btn btn-warning" @onclick="SolicitarReporte">
+        Solicitar Reporte Tareas Finalizadas
+    </button>
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <p class="mt-2 text-primary">@statusMessage</p>
+    }
+</div>
+
+@code {
+    private string statusMessage = "";
+
+    private async Task SolicitarReporte()
+    {
+        statusMessage = "Enviando solicitud...";
+
+        // Llamada al endpoint de la API configurado para el Worker
+        var response = await Http.PostAsync("api/reporte/tareas-finalizadas", null);
+
+        if (response.StatusCode == System.Net.HttpStatusCode.Accepted)
+        {
+            statusMessage = "¡Solicitud aceptada (HTTP 202)! El Worker Service lo procesará en segundo plano. Revisa el log del Worker.";
+        }
+        else
+        {
+            statusMessage = $"Error: El API respondió con status {response.StatusCode}. Revisa la configuración del API.";
+        }
+    }
+}

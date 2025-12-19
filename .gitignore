@@ -1,0 +1,54 @@
+# =========================================================================
+# 1. VISUAL STUDIO/IDE (Ignorar archivos específicos del IDE)
+# =========================================================================
+*.vs
+*.user
+*.suo
+*.sln.docstates
+.idea/
+.vscode/
+
+# =========================================================================
+# 2. .NET COMPILACIÓN Y TEMPORALES
+# =========================================================================
+# Ignorar las carpetas de salida de compilación (Release, Debug, etc.)
+[Dd]ebug/
+[Rr]elease/
+# Carpetas de paquetes de NuGet (dependencias)
+[Bb]in/
+[Oo]bj/
+
+# Archivos generados automáticamente por Roslyn/Visual Studio
+*.pdb
+*.intellisense.js
+*.webinfo
+
+# =========================================================================
+# 3. .NET Worker Service
+# =========================================================================
+# Logs generados por el Worker
+logs/
+*.log
+
+# =========================================================================
+# 4. ARCHIVOS SENSIBLES Y CONFIGURACIÓN LOCAL
+# =========================================================================
+# ¡CRUCIAL! Ignorar appsettings.Production.json y cualquier archivo de secretos
+# para evitar subir credenciales de DB o claves de API.
+appsettings.Production.json
+appsettings.Secret.json
+appsettings.*.user.json
+
+# =========================================================================
+# 5. NODE/BLAZOR WASM (Dependencias comunes del Frontend)
+# =========================================================================
+node_modules/
+wwwroot/dist/
+
+# =========================================================================
+# 6. BASE DE DATOS LOCAL
+# =========================================================================
+# Archivos de bases de datos locales usados por SQL Server o EF Core (si aplicara)
+*.mdf
+*.ldf
+*.sqlite

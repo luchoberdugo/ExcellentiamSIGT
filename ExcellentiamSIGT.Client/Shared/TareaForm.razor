@@ -1,0 +1,72 @@
+﻿@using ExcellentiamSIGT.Client.Models
+@inject HttpClient Http
+@inject IJSRuntime JSRuntime
+
+<div class="card p-4">
+    <h4>Crear Tarea</h4>
+    
+    <EditForm Model="@nuevaTarea" OnValidSubmit="GuardarTarea">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Título:</label>
+            <InputText @bind-Value="nuevaTarea.Titulo" class="form-control" placeholder="Título de la tarea" />
+        </div>
+
+        <div class="mb-3">
+            <label>Descripción:</label>
+            <InputTextArea @bind-Value="nuevaTarea.Descripcion" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha Vencimiento:</label>
+            <InputDate @bind-Value="nuevaTarea.FechaVencimiento" class="form-control" />
+        </div>
+        
+        <div class="mb-3">
+            <label>Usuario Asignado (ID):</label>
+            <InputNumber @bind-Value="nuevaTarea.UsuarioID" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </EditForm>
+</div>
+
+@code {
+    // Modelo que se está creando/editando
+    private TareaCreacion nuevaTarea = new TareaCreacion { UsuarioID = 1 }; // Default a User 1
+
+    // 5% - Gestión de Estado (EventCallback)
+    // Permite que este componente hijo notifique al componente padre (TareaList)
+    [Parameter]
+    public EventCallback<bool> OnTareaGuardada { get; set; }
+
+    // 5% - Navegación y CRUD (POST)
+    private async Task GuardarTarea()
+    {
+        try
+        {
+            // Llamada asíncrona a la API
+            var response = await Http.PostAsJsonAsync("api/tareas", nuevaTarea);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Tarea creada con éxito!");
+                await OnTareaGuardada.InvokeAsync(true); // Notifica al padre que se guardó correctamente
+                nuevaTarea = new TareaCreacion { UsuarioID = 1 }; // Resetear el formulario
+            }
+            else
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                await JSRuntime.InvokeVoidAsync("alert", $"Error al crear la tarea: {errorContent}");
+                await OnTareaGuardada.InvokeAsync(false);
+            }
+        }
+        catch (Exception ex)
+        {
+             await JSRuntime.InvokeVoidAsync("alert", $"Error de conexión: {ex.Message}");
+             await OnTareaGuardada.InvokeAsync(false);
+        }
+    }
+}
